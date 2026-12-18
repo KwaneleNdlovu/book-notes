@@ -1,0 +1,61 @@
+<%
+  const fmtDate = (v) => v ? new Date(v).toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+%>
+<%- include('partials/header', { title: book.title }) %>
+
+<p class="back"><a href="/">← All books</a></p>
+
+<article class="detail">
+  <div class="detail-cover">
+    <% if (book.isbn) { %>
+      <img src="https://covers.openlibrary.org/b/isbn/<%= book.isbn %>-L.jpg?default=false"
+           alt="Cover of <%= book.title %>"
+           data-title="<%= book.title %>"
+           width="220" height="330" />
+    <% } else { %>
+      <span class="cover-fallback large"><span><%= book.title %></span></span>
+    <% } %>
+  </div>
+
+  <div class="detail-body">
+    <h1><%= book.title %></h1>
+    <p class="book-author">by <%= book.author %></p>
+
+    <p class="meta">
+      <span class="rating" title="Rating: <%= book.rating %> out of 10">
+        <span class="pips" aria-hidden="true">
+          <% for (let i = 1; i <= 10; i++) { %><span class="pip <%= i <= book.rating ? 'on' : '' %>"></span><% } %>
+        </span>
+        <strong><%= book.rating %></strong>/10
+      </span>
+      <% if (book.date_read) { %>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>Read <%= fmtDate(book.date_read) %></span>
+      <% } %>
+      <% if (book.isbn) { %>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>ISBN <%= book.isbn %></span>
+      <% } %>
+    </p>
+
+    <% if (book.summary) { %>
+      <p class="summary full"><%= book.summary %></p>
+    <% } %>
+
+    <h2 class="notes-heading">My notes</h2>
+    <% if (book.notes && book.notes.trim()) { %>
+      <div class="notes"><%= book.notes %></div>
+    <% } else { %>
+      <p class="muted">No notes yet.</p>
+    <% } %>
+
+    <div class="button-row">
+      <a href="/books/<%= book.id %>/edit" class="btn btn-primary">Edit</a>
+      <form action="/books/<%= book.id %>/delete" method="POST" data-confirm="Delete “<%= book.title %>”? This cannot be undone.">
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+</article>
+
+<%- include('partials/footer') %>

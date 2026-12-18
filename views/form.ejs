@@ -1,0 +1,82 @@
+<%
+  const b = (typeof book !== 'undefined' && book) ? book : {};
+  const isEdit = Boolean(b.id);
+  const errs = (typeof errors !== 'undefined' && errors) ? errors : [];
+  const pad = (n) => String(n).padStart(2, '0');
+  const toInputDate = (v) => {
+    if (!v) return '';
+    const d = new Date(v);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const rating = b.rating || 7;
+%>
+<%- include('partials/header', { title: isEdit ? 'Edit book' : 'Add a book' }) %>
+
+<p class="back"><a href="<%= isEdit ? '/books/' + b.id : '/' %>">← Back</a></p>
+
+<section class="page-head">
+  <h1><%= isEdit ? 'Edit book' : 'Add a book' %></h1>
+</section>
+
+<% if (errs.length) { %>
+  <div class="alert alert-error" role="alert">
+    <strong>Please fix this:</strong>
+    <ul>
+      <% errs.forEach(e => { %><li><%= e %></li><% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<form class="book-form" action="<%= isEdit ? '/books/' + b.id + '/edit' : '/books' %>" method="POST">
+  <div class="form-main">
+    <div class="field">
+      <label for="title">Title</label>
+      <input type="text" id="title" name="title" value="<%= b.title || '' %>" required maxlength="200" />
+    </div>
+
+    <div class="field">
+      <label for="author">Author</label>
+      <input type="text" id="author" name="author" value="<%= b.author || '' %>" required maxlength="200" />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="isbn">ISBN <span class="hint">(used to fetch the cover)</span></label>
+        <input type="text" id="isbn" name="isbn" value="<%= b.isbn || '' %>" inputmode="numeric" pattern="[0-9Xx\- ]{10,17}" placeholder="9780735211292" />
+      </div>
+      <div class="field">
+        <label for="date_read">Date read</label>
+        <input type="date" id="date_read" name="date_read" value="<%= toInputDate(b.date_read) %>" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="rating">Rating: <output id="rating-out" for="rating"><%= rating %></output>/10</label>
+      <input type="range" id="rating" name="rating" min="1" max="10" step="1" value="<%= rating %>" />
+    </div>
+
+    <div class="field">
+      <label for="summary">One-line summary <span class="hint">(shown on the list)</span></label>
+      <textarea id="summary" name="summary" rows="2" maxlength="300"><%= b.summary || '' %></textarea>
+    </div>
+
+    <div class="field">
+      <label for="notes">My notes</label>
+      <textarea id="notes" name="notes" rows="10"><%= b.notes || '' %></textarea>
+    </div>
+
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary"><%= isEdit ? 'Save changes' : 'Add book' %></button>
+      <a href="<%= isEdit ? '/books/' + b.id : '/' %>" class="btn btn-ghost">Cancel</a>
+    </div>
+  </div>
+
+  <aside class="form-side" aria-label="Cover preview">
+    <p class="side-label">Cover preview</p>
+    <div class="preview" id="cover-preview">
+      <span class="cover-fallback large"><span>Enter an ISBN</span></span>
+    </div>
+  </aside>
+</form>
+
+<%- include('partials/footer') %>

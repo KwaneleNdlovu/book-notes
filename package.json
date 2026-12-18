@@ -1,0 +1,18 @@
+{
+  "name": "book_library",
+  "version": "1.0.0",
+  "description": "Only the front end. You add the Express routes, PostgreSQL and Axios.",
+  "license": "ISC",
+  "author": "Kwanele",
+  "type": "module",
+  "main": "preview.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

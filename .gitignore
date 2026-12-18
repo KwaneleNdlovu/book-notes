@@ -1,0 +1,12 @@
+# packages (rebuild with npm i)
+node_modules/
+
+# secrets
+.env
+
+# junk files from your computer
+.DS_Store
+Thumbs.db
+
+# logs
+npm-debug.log*

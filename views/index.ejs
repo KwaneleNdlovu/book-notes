@@ -1,0 +1,87 @@
+<%
+  const list = Array.isArray(books) ? books : (books && books.rows) || [];
+  const currentSort = typeof sort !== 'undefined' ? sort : 'recent';
+
+  const fmtDate = (v) => v ? new Date(v).toLocaleDateString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+  const toRating = (v) => Math.max(0, Math.min(10, Number(v) || 0));
+%>
+<%- include('partials/header', { title: 'My books' }) %>
+
+<% if (typeof message !== 'undefined' && message) { %>
+  <div class="alert" role="status"><%= message %></div>
+<% } %>
+
+<section class="page-head">
+  <h1>Books I've read</h1>
+  <p class="lede">
+    <%= list.length %> <%= list.length === 1 ? 'book' : 'books' %>, with my notes and ratings.
+  </p>
+</section>
+
+<div class="toolbar">
+  <div class="sort">
+  <span class="sort-label">Sort by</span>
+  <a href="/?sort=recent" class="pill <%= currentSort === 'recent' ? 'active' : '' %>">Recent</a>
+  <a href="/?sort=rating" class="pill <%= currentSort === 'rating' ? 'active' : '' %>">Rating</a>
+  <a href="/?sort=title"  class="pill <%= currentSort === 'title'  ? 'active' : '' %>">Title</a>
+</div>
+  <label class="search-wrap">
+    <span class="visually-hidden">Filter books</span>
+    <input type="search" id="filter" class="search" placeholder="Filter by title or author" autocomplete="off" />
+  </label>
+</div>
+
+<% if (list.length === 0) { %>
+  <div class="empty">
+    <h2>No books yet</h2>
+    <p>Add the first book you've read and write down what stuck with you.</p>
+    <a href="/books/new" class="btn btn-primary">+ Add a book</a>
+  </div>
+<% } else { %>
+  <ol class="book-list" id="book-list">
+    <% list.forEach(b => { %>
+      <li class="book" data-search="<%= ((b.title || '') + ' ' + (b.author || '')).toLowerCase() %>">
+        <a class="cover" href="/books/<%= b.id %>" aria-label="Open notes for <%= b.title %>">
+          <% if (b.isbn) { %>
+            <img src="https://covers.openlibrary.org/b/isbn/<%= b.isbn %>-M.jpg?default=false"
+                 alt="Cover of <%= b.title %>"
+                 data-title="<%= b.title %>"
+                 loading="lazy" width="110" height="165" />
+          <% } else { %>
+            <span class="cover-fallback"><span><%= b.title %></span></span>
+          <% } %>
+        </a>
+
+        <div class="book-body">
+          <h2 class="book-title"><a href="/books/<%= b.id %>"><%= b.title %></a></h2>
+          <p class="book-author">by <%= b.author %></p>
+
+          <p class="meta">
+            <span class="rating" title="Rating: <%= b.rating %> out of 10">
+              <span class="pips" aria-hidden="true">
+                <% for (let i = 1; i <= 10; i++) { %><span class="pip <%= i <= b.rating ? 'on' : '' %>"></span><% } %>
+              </span>
+              <strong><%= b.rating %></strong>/10
+            </span>
+            <% if (b.date_read) { %>
+              <span class="dot" aria-hidden="true">·</span>
+              <span>Read <%= fmtDate(b.date_read) %></span>
+            <% } %>
+          </p>
+
+          <% if (b.summary) { %>
+            <p class="summary"><%= b.summary %></p>
+          <% } %>
+
+          <p class="actions">
+            <a href="/books/<%= b.id %>">Read my notes →</a>
+            <a href="/books/<%= b.id %>/edit" class="muted-link">Edit</a>
+          </p>
+        </div>
+      </li>
+    <% }) %>
+  </ol>
+  <p class="no-match" id="no-match" hidden>No books match that filter.</p>
+<% } %>
+
+<%- include('partials/footer') %>
